@@ -1,4 +1,4 @@
-import { ELDER, TODAY, medicines } from "@/lib/data";
+import { ELDER, TODAY } from "@/lib/data";
 import type { AppState } from "@/lib/useAppState";
 import { AlertIcon, CheckIcon, PhoneIcon, PillIcon, SpeakerIcon } from "../Icons";
 
@@ -14,7 +14,7 @@ function speak(text: string) {
 
 export default function ModeLansia({ app }: { app: AppState }) {
   const dose = app.nextDose;
-  const med = dose ? medicines.find((m) => m.id === dose.medicineId) : null;
+  const med = dose ? app.medicines.find((m) => m.id === dose.medicineId) : null;
   const reminder = med && dose
     ? `${ELDER.shortName}, waktunya minum obat ${med.name}, satu tablet${med.rule !== "bebas" ? `, ${med.rule}` : ""}.`
     : `${ELDER.shortName}, semua obat hari ini sudah diminum. Terima kasih.`;

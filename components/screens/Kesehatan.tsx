@@ -1,11 +1,12 @@
-import { BP_LIMIT, bloodPressure, medicines } from "@/lib/data";
-import { bloodPressureAlert, isAboveLimit } from "@/lib/health";
+import { BP_LIMIT } from "@/lib/data";
+import { bloodPressureAlert, isAboveLimit, stockInfo } from "@/lib/health";
+import type { BloodPressure } from "@/lib/types";
 import type { AppState } from "@/lib/useAppState";
 
 /** Grafik batang tensi sistolik sederhana, tanpa library. */
-function BpChart() {
-  const W = 350, H = 130, top = 20, bottom = 110, min = 100, max = 170;
-  const y = (v: number) => bottom - ((v - min) / (max - min)) * (bottom - top);
+function BpChart({ bloodPressure }: { bloodPressure: BloodPressure[] }) {
+  const W = 350, H = 130, top = 20, bottom = 110, min = 90, max = 200;
+  const y = (v: number) => bottom - ((Math.min(Math.max(v, min), max) - min) / (max - min)) * (bottom - top);
   const step = W / bloodPressure.length;
   return (
     <svg
@@ -35,14 +36,18 @@ function BpChart() {
 }
 
 export default function Kesehatan({ app }: { app: AppState }) {
-  const alert = bloodPressureAlert(bloodPressure);
-  const metformin = medicines.find((m) => m.id === "metf")!;
+  const alert = bloodPressureAlert(app.bloodPressure);
+  const today = app.bloodPressure[app.bloodPressure.length - 1];
+  const lowStock = app.medicines
+    .map((m) => ({ m, s: stockInfo(m) }))
+    .sort((a, b) => a.s.daysLeft - b.s.daysLeft)[0];
+  const tipMed = app.medicines.find((m) => m.rule !== "bebas");
 
   return (
     <div className="scroll">
       <div className="row between">
         <h1 className="h1">Kesehatan Ibu</h1>
-        <button className="btn btn-ghost" style={{ borderRadius: 22 }} onClick={() => app.showToast("Form catat tensi (belum dibuat di prototipe)")}>
+        <button className="btn btn-ghost" style={{ borderRadius: 22 }} onClick={() => app.openSheet("tensi")}>
           + Catat tensi
         </button>
       </div>
@@ -52,7 +57,8 @@ export default function Kesehatan({ app }: { app: AppState }) {
           <span style={{ fontSize: 14, fontWeight: 700 }}>Tekanan darah · 7 hari</span>
           <span className="small muted">batas dokter {BP_LIMIT.systolic}/{BP_LIMIT.diastolic}</span>
         </div>
-        <BpChart />
+        <BpChart bloodPressure={app.bloodPressure} />
+        <span className="small muted">Hari ini: <b style={{ color: isAboveLimit(today) ? "var(--amber-ink)" : "var(--green-700)" }}>{today.systolic}/{today.diastolic}</b> mmHg</span>
       </section>
 
       {alert && (
@@ -66,19 +72,23 @@ export default function Kesehatan({ app }: { app: AppState }) {
             Sebaiknya konsultasikan sebelum jadwal kontrol 19 Des.
           </span>
           <div className="row gap-8">
-            <button className="btn btn-primary" style={{ flex: 1 }} onClick={() => app.showToast("Janji kontrol dibuat (demo)")}>Buat janji</button>
-            <button className="btn btn-outline" style={{ flex: 1 }} onClick={() => app.showToast("Membuka daftar pendamping (demo)")}>Pesan pendamping</button>
+            <button className="btn btn-primary" style={{ flex: 1 }} onClick={() => app.openSheet("janji")}>Buat janji</button>
+            <button className="btn btn-outline" style={{ flex: 1 }} onClick={() => app.openCompanions(null, "kesehatan")}>Pesan pendamping</button>
           </div>
         </section>
       )}
 
-      <section className="card-lg col gap-4" style={{ borderRadius: 20 }}>
-        <span className="eyebrow" style={{ color: "var(--green-700)" }}>TIPS MINUM OBAT</span>
-        <span style={{ fontSize: 15, fontWeight: 700 }}>{metformin.name} diminum {metformin.rule}</span>
-        <span className="muted" style={{ fontSize: 13, lineHeight: 1.5 }}>
-          Sesuai resep. Ingatkan Ibu makan malam sebelum {metformin.times[1]} supaya obat tidak tertunda.
-        </span>
-      </section>
+      {tipMed && (
+        <section className="card-lg col gap-4" style={{ borderRadius: 20 }}>
+          <span className="eyebrow" style={{ color: "var(--green-700)" }}>TIPS MINUM OBAT</span>
+          <span style={{ fontSize: 15, fontWeight: 700 }}>{tipMed.name} diminum {tipMed.rule}</span>
+          <span className="muted" style={{ fontSize: 13, lineHeight: 1.5 }}>
+            {tipMed.rule === "sesudah makan"
+              ? `Sesuai resep. Ingatkan Ibu makan dulu sebelum pukul ${tipMed.times.at(-1)} supaya obat tidak tertunda.`
+              : `Sesuai resep. Minum dulu, lalu makan sesuai jeda yang dianjurkan dokter.`}
+          </span>
+        </section>
+      )}
 
       <div className="row gap-10">
         <div className="card-lg col gap-4" style={{ flex: 1, borderRadius: 20 }}>
@@ -87,9 +97,11 @@ export default function Kesehatan({ app }: { app: AppState }) {
           <span className="small muted">19 dari 21 dosis</span>
         </div>
         <div className="card-lg col gap-4" style={{ flex: 1, borderRadius: 20 }}>
-          <span className="small muted">Stok {metformin.name}</span>
-          <span style={{ fontSize: 26, fontWeight: 800, color: "var(--red)" }}>12 hari</span>
-          <span className="small muted">Tebus sebelum {metformin.stockEmptyOn}</span>
+          <span className="small muted">Stok {lowStock?.m.name ?? "obat"}</span>
+          <span style={{ fontSize: 26, fontWeight: 800, color: lowStock?.s.low ? "var(--red)" : "var(--green-700)" }}>
+            {lowStock ? `${lowStock.s.daysLeft} hari` : "—"}
+          </span>
+          <span className="small muted">{lowStock ? `Tebus sebelum ${lowStock.s.label}` : "Belum ada obat"}</span>
         </div>
       </div>
 

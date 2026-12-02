@@ -83,9 +83,16 @@ export default function Keluarga({ app }: { app: AppState }) {
                 {t.assignee ? (
                   <span className="chip chip-green">{t.assignee}</span>
                 ) : (
-                  <button className="btn btn-outline" style={{ minHeight: 36, fontSize: 12, padding: "0 10px", borderRadius: 10 }} onClick={() => app.takeTask(t.id)}>
-                    Ambil tugas
-                  </button>
+                  <span className="col gap-4" style={{ alignItems: "flex-end" }}>
+                    <button className="btn btn-outline" style={{ minHeight: 36, fontSize: 12, padding: "0 10px", borderRadius: 10 }} onClick={() => app.takeTask(t.id)}>
+                      Ambil tugas
+                    </button>
+                    {t.appointmentId && (
+                      <button className="link" style={{ fontSize: 12 }} onClick={() => app.openCompanions(t.appointmentId!, "keluarga")}>
+                        atau pesan pendamping
+                      </button>
+                    )}
+                  </span>
                 )}
               </div>
             </div>

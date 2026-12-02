@@ -1,4 +1,4 @@
-import { ELDER, bloodPressure, medicines } from "@/lib/data";
+import { ELDER } from "@/lib/data";
 import { bloodPressureAlert, doseProgress } from "@/lib/health";
 import type { AppState } from "@/lib/useAppState";
 import { AlertIcon, BellIcon, CheckIcon, ClockIcon } from "../Icons";
@@ -9,12 +9,13 @@ const week = [
   { name: "Rab", day: 2, today: true },
   { name: "Kam", day: 3, dot: "var(--line)" },
   { name: "Jum", day: 4, dot: "var(--line)" },
-  { name: "Sab", day: 5, kontrol: true },
+  { name: "Sab", day: 5, dot: "var(--line)" },
 ];
 
 export default function Beranda({ app }: { app: AppState }) {
   const progress = doseProgress(app.doses);
-  const alert = bloodPressureAlert(bloodPressure);
+  const alert = bloodPressureAlert(app.bloodPressure);
+  const medicines = app.medicines;
   const circumference = 2 * Math.PI * 50;
   const next = app.nextDose ? medicines.find((m) => m.id === app.nextDose!.medicineId) : null;
 
@@ -38,7 +39,9 @@ export default function Beranda({ app }: { app: AppState }) {
         <button className="link" onClick={() => app.go("kalender")}>Lihat kalender</button>
       </div>
       <div className="week">
-        {week.map((d) => (
+        {week.map((wd) => {
+          const d = { ...wd, kontrol: wd.day < 30 && app.appointments.some((a) => a.day === wd.day) };
+          return (
           <button
             key={d.day}
             className={`week-day${d.today ? " today" : ""}${d.kontrol ? " kontrol" : ""}`}
@@ -52,7 +55,8 @@ export default function Beranda({ app }: { app: AppState }) {
               <span className="dot" style={{ background: d.today ? "#fff" : d.dot }} />
             )}
           </button>
-        ))}
+          );
+        })}
       </div>
 
       <section className="card-lg row" style={{ padding: 20, gap: 20 }}>
@@ -105,9 +109,10 @@ export default function Beranda({ app }: { app: AppState }) {
             </div>
           );
         })}
-        <button className="link" style={{ alignSelf: "flex-start" }} onClick={() => app.go("lansia")}>
-          Lihat tampilan di HP Ibu →
-        </button>
+        <div className="row between">
+          <button className="link" onClick={() => app.openSheet("obat")}>+ Tambah obat</button>
+          <button className="link" onClick={() => app.go("lansia")}>Lihat tampilan di HP Ibu →</button>
+        </div>
       </section>
 
       {alert && (

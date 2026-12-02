@@ -30,6 +30,12 @@ components/
     Keluarga.tsx      # anggota, batas paket gratis, pembagian tugas
     Pro.tsx           # perbandingan paket + pilih bulanan/tahunan
     ModeLansia.tsx    # tombol besar "Sudah diminum", suara, telepon, SOS
+    Pendamping.tsx    # pilih jadwal kontrol + pendamping, durasi, total biaya
+  forms/
+    TambahObatSheet.tsx   # nama, dosis, 1–3× sehari, jam, aturan makan, stok
+    CatatTensiSheet.tsx   # sistolik/diastolik + peringatan batas dokter & darurat
+    BuatJanjiSheet.tsx    # faskes, tanggal, jam, keperluan, siapa yang mengantar
+  Sheet.tsx           # bottom sheet (dipakai semua form)
 lib/
   types.ts            # tipe data
   data.ts             # data contoh + konstanta (FREE_MEMBER_LIMIT, batas tensi, harga)
@@ -47,5 +53,5 @@ lib/
 
 - Login dan database (mis. Supabase/Firebase) untuk profil, obat, dan anggota.
 - Push notification untuk pengingat obat dan notifikasi dosis terlewat.
-- Form tambah obat dan catat tensi (sekarang masih tombol demo).
+- Integrasi pemesanan pendamping dengan mitra/yayasan sungguhan dan pembayaran.
 - Pembayaran Pro (mis. Midtrans/Xendit).
